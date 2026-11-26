@@ -16,7 +16,10 @@ services.AddLogging(b => b
         o.SingleLine = true;
         o.TimestampFormat = "HH:mm:ss.fff ";
     })
-    .SetMinimumLevel(LogLevel.Information));
+    .SetMinimumLevel(LogLevel.Information)
+    // Polly logs full stack traces for every retry; the fake API below prints
+    // a one-line note per attempt instead, which is easier to follow.
+    .AddFilter("Polly", LogLevel.Error));
 
 services
     .AddWeatherApiClient(o =>
@@ -63,12 +66,16 @@ internal sealed class UnreliableWeatherApi : HttpMessageHandler
             call = _calls[city] = _calls.GetValueOrDefault(city) + 1;
         }
 
+        Console.WriteLine($"  -> attempt {call} for {city}");
+
         switch (city)
         {
             case "Austin" when call <= 2:
+                Console.WriteLine("     503 Service Unavailable (will retry)");
                 return new HttpResponseMessage(HttpStatusCode.ServiceUnavailable);
             case "Dallas" when call == 1:
             case "Houston":
+                Console.WriteLine("     hanging... (attempt timeout will cut it off)");
                 await Task.Delay(TimeSpan.FromSeconds(30), ct);
                 break;
             case "Atlantis":
