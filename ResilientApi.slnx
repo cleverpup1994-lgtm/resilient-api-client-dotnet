@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ResilientApi/ResilientApi.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ResilientApi.Tests/ResilientApi.Tests.csproj" />
+  </Folder>
+  <Folder Name="/samples/">
+    <Project Path="samples/Demo/Demo.csproj" />
+  </Folder>
+</Solution>

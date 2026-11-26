@@ -1,0 +1,27 @@
+name: Build, test and run demo
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Build
+        run: |
+          dotnet build src/ResilientApi/ResilientApi.csproj -c Release
+          dotnet build samples/Demo/Demo.csproj -c Release
+
+      - name: Test
+        run: dotnet test tests/ResilientApi.Tests/ResilientApi.Tests.csproj -c Release --logger "console;verbosity=normal"
+
+      - name: Run the demo (watch retries and timeouts in the log)
+        run: dotnet run --project samples/Demo/Demo.csproj -c Release --no-build
